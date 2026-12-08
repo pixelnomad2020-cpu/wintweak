@@ -1,0 +1,63 @@
+name: build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Valida il catalogo
+        shell: pwsh
+        run: |
+          $catalog = Get-Content .\catalog\tweaks.json -Raw | ConvertFrom-Json
+          if (-not $catalog.tweaks) { throw 'Catalogo vuoto' }
+          $ids = $catalog.tweaks.id
+          if (($ids | Sort-Object -Unique).Count -ne $ids.Count) { throw 'Id duplicati nel catalogo' }
+          Write-Host "Voci nel catalogo: $($ids.Count)"
+
+      - name: PSScriptAnalyzer
+        shell: pwsh
+        run: |
+          Set-PSRepository PSGallery -InstallationPolicy Trusted
+          Install-Module PSScriptAnalyzer -Scope CurrentUser -Force -ErrorAction Stop
+          $errors = Invoke-ScriptAnalyzer -Path .\src -Recurse -Severity Error
+          if ($errors) {
+            $errors | Format-Table -AutoSize | Out-String -Width 200 | Write-Host
+            throw "PSScriptAnalyzer ha trovato $($errors.Count) errori"
+          }
+          Write-Host 'Nessun errore di analisi.'
+
+      - name: Verifica sintassi
+        shell: pwsh
+        run: |
+          $files = Get-ChildItem .\src -Filter *.ps1 -Recurse
+          foreach ($file in $files) {
+            $tokens = $null
+            $parseErrors = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile($file.FullName, [ref]$tokens, [ref]$parseErrors)
+            if ($parseErrors.Count -gt 0) {
+              $parseErrors | ForEach-Object { Write-Host $_.Message }
+              throw "Errori di sintassi in $($file.Name)"
+            }
+            Write-Host "OK: $($file.Name)"
+          }
+
+      - name: Pacchetto
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path dist | Out-Null
+          Copy-Item .\src\WinTweak.ps1 .\dist\
+          Copy-Item .\catalog .\dist\catalog -Recurse
+          Copy-Item .\README.md .\LICENSE .\dist\
+          Compress-Archive -Path .\dist\* -DestinationPath .\WinTweak.zip -Force
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WinTweak
+          path: WinTweak.zip
