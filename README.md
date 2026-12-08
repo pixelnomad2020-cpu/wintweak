@@ -49,6 +49,9 @@ Lo script chiede l'elevazione amministratore da solo.
 # voci singole
 .\WinTweak.ps1 -Tweak telemetry-off,file-ext
 
+# prova senza modificare nulla: mostra solo cosa verrebbe fatto
+.\WinTweak.ps1 -Preset Privacy -DryRun
+
 # annulla l'ultimo intervento
 .\WinTweak.ps1 -Restore
 
