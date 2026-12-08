@@ -1,0 +1,152 @@
+{
+  "version": 1,
+  "tweaks": [
+    {
+      "id": "telemetry-off",
+      "name": "Disattiva telemetria",
+      "description": "Impedisce l'invio dei dati diagnostici a Microsoft (AllowTelemetry = 0).",
+      "category": "Privacy",
+      "presets": ["Privacy", "Minimal"],
+      "actions": [
+        { "type": "registry", "hive": "HKLM", "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection", "name": "AllowTelemetry", "value": 0, "kind": "DWord" }
+      ]
+    },
+    {
+      "id": "advertising-id",
+      "name": "Disattiva ID pubblicitario",
+      "description": "Blocca l'identificatore usato per la pubblicita personalizzata.",
+      "category": "Privacy",
+      "presets": ["Privacy", "Minimal"],
+      "actions": [
+        { "type": "registry", "hive": "HKCU", "path": "Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo", "name": "Enabled", "value": 0, "kind": "DWord" }
+      ]
+    },
+    {
+      "id": "activity-history",
+      "name": "Disattiva cronologia attivita",
+      "description": "Smette di raccogliere e pubblicare la cronologia delle attivita.",
+      "category": "Privacy",
+      "presets": ["Privacy"],
+      "actions": [
+        { "type": "registry", "hive": "HKLM", "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\System", "name": "EnableActivityFeed", "value": 0, "kind": "DWord" },
+        { "type": "registry", "hive": "HKLM", "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\System", "name": "PublishUserActivities", "value": 0, "kind": "DWord" },
+        { "type": "registry", "hive": "HKLM", "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\System", "name": "UploadUserActivities", "value": 0, "kind": "DWord" }
+      ]
+    },
+    {
+      "id": "search-suggestions",
+      "name": "Disattiva suggerimenti nella ricerca",
+      "description": "Toglie i suggerimenti web e i risultati sponsorizzati dal menu Start.",
+      "category": "Privacy",
+      "presets": ["Privacy"],
+      "actions": [
+        { "type": "registry", "hive": "HKCU", "path": "Software\\Policies\\Microsoft\\Windows\\Explorer", "name": "DisableSearchBoxSuggestions", "value": 1, "kind": "DWord" }
+      ]
+    },
+    {
+      "id": "tips-suggestions",
+      "name": "Disattiva suggerimenti e app promosse",
+      "description": "Blocca consigli, suggerimenti e installazioni automatiche di app promosse.",
+      "category": "Privacy",
+      "presets": ["Privacy", "Minimal"],
+      "actions": [
+        { "type": "registry", "hive": "HKCU", "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "name": "SilentInstalledAppsEnabled", "value": 0, "kind": "DWord" },
+        { "type": "registry", "hive": "HKCU", "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "name": "SystemPaneSuggestionsEnabled", "value": 0, "kind": "DWord" },
+        { "type": "registry", "hive": "HKCU", "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "name": "SubscribedContent-338388Enabled", "value": 0, "kind": "DWord" }
+      ]
+    },
+    {
+      "id": "diagtrack-service",
+      "name": "Ferma il servizio di telemetria",
+      "description": "Disattiva e arresta DiagTrack (Connected User Experiences and Telemetry).",
+      "category": "Privacy",
+      "presets": ["Privacy"],
+      "actions": [
+        { "type": "service", "name": "DiagTrack", "startup": "Disabled", "stop": true }
+      ]
+    },
+    {
+      "id": "dmwappush-service",
+      "name": "Ferma il servizio WAP push",
+      "description": "Disattiva dmwappushservice, usato per il traffico di telemetria.",
+      "category": "Privacy",
+      "presets": ["Privacy"],
+      "actions": [
+        { "type": "service", "name": "dmwappushservice", "startup": "Disabled", "stop": true }
+      ]
+    },
+    {
+      "id": "file-ext",
+      "name": "Mostra le estensioni dei file",
+      "description": "Rende visibili le estensioni nel File Explorer.",
+      "category": "Interfaccia",
+      "presets": ["Minimal"],
+      "actions": [
+        { "type": "registry", "hive": "HKCU", "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "name": "HideFileExt", "value": 0, "kind": "DWord" }
+      ]
+    },
+    {
+      "id": "classic-context-menu",
+      "name": "Menu contestuale classico (Windows 11)",
+      "description": "Riporta il menu tasto destro completo, senza il pannello ridotto di Windows 11.",
+      "category": "Interfaccia",
+      "presets": [],
+      "restartExplorer": true,
+      "actions": [
+        { "type": "registry", "hive": "HKCU", "path": "Software\\Classes\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\\InprocServer32", "name": "", "value": "", "kind": "String" }
+      ]
+    },
+    {
+      "id": "animations-off",
+      "name": "Riduci animazioni e ritardi dei menu",
+      "description": "Imposta gli effetti visivi su prestazioni e azzera il ritardo dei menu.",
+      "category": "Prestazioni",
+      "presets": ["Gaming", "Performance", "Minimal"],
+      "actions": [
+        { "type": "registry", "hive": "HKCU", "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\VisualEffects", "name": "VisualFXSetting", "value": 2, "kind": "DWord" },
+        { "type": "registry", "hive": "HKCU", "path": "Control Panel\\Desktop", "name": "MenuShowDelay", "value": "0", "kind": "String" }
+      ]
+    },
+    {
+      "id": "gamedvr-off",
+      "name": "Disattiva Game DVR",
+      "description": "Spegne la registrazione in background di Xbox Game Bar: meno overhead in gioco.",
+      "category": "Prestazioni",
+      "presets": ["Gaming", "Performance"],
+      "actions": [
+        { "type": "registry", "hive": "HKCU", "path": "System\\GameConfigStore", "name": "GameDVR_Enabled", "value": 0, "kind": "DWord" },
+        { "type": "registry", "hive": "HKLM", "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\GameDVR", "name": "AllowGameDVR", "value": 0, "kind": "DWord" }
+      ]
+    },
+    {
+      "id": "long-paths",
+      "name": "Abilita percorsi lunghi (>260 caratteri)",
+      "description": "Consente a Windows e alle app compatibili di usare percorsi oltre il limite storico.",
+      "category": "Sistema",
+      "presets": [],
+      "actions": [
+        { "type": "registry", "hive": "HKLM", "path": "SYSTEM\\CurrentControlSet\\Control\\FileSystem", "name": "LongPathsEnabled", "value": 1, "kind": "DWord" }
+      ]
+    },
+    {
+      "id": "debloat-apps",
+      "name": "Rimuovi app preinstallate superflue",
+      "description": "Rimuove Clipchamp, Bing News, Meteo, Skype, Solitaire e Teams consumer. Reinstallabili dallo Store.",
+      "category": "Sistema",
+      "presets": ["Minimal"],
+      "actions": [
+        {
+          "type": "appx",
+          "patterns": [
+            "Microsoft.Clipchamp",
+            "Microsoft.BingNews",
+            "Microsoft.BingWeather",
+            "Microsoft.SkypeApp",
+            "Microsoft.MicrosoftSolitaireCollection",
+            "MicrosoftTeams"
+          ]
+        }
+      ]
+    }
+  ]
+}
