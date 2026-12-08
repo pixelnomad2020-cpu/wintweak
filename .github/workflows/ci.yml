@@ -9,6 +9,9 @@ jobs:
   test:
     runs-on: windows-latest
 
+    permissions:
+      contents: write
+
     steps:
       - uses: actions/checkout@v4
 
@@ -48,7 +51,7 @@ jobs:
             Write-Host "OK: $($file.Name)"
           }
 
-      - name: Pacchetto
+      - name: Pacchetto zip
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Path dist | Out-Null
@@ -57,7 +60,41 @@ jobs:
           Copy-Item -Path .\README.md, .\LICENSE -Destination .\dist\
           Compress-Archive -Path .\dist\* -DestinationPath .\WinTweak.zip -Force
 
-      - uses: actions/upload-artifact@v4
+      - name: Installer .exe
+        shell: pwsh
+        run: |
+          $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup --no-progress -y
+            $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
+          }
+          if (-not (Test-Path $iscc)) { throw 'Inno Setup non trovato sul runner' }
+          & $iscc '.\installer\installer.iss'
+          if ($LASTEXITCODE -ne 0) { throw "ISCC ha fallito con codice $LASTEXITCODE" }
+          Get-ChildItem .\installer\Output
+
+      - name: Artefatti
+        uses: actions/upload-artifact@v4
         with:
           name: WinTweak
-          path: WinTweak.zip
+          path: |
+            WinTweak.zip
+            installer/Output/*.exe
+
+      - name: Pubblica la release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = 'v1.0'
+          $exe = '.\installer\Output\WinTweak-Setup.exe'
+          if (-not (Test-Path $exe)) { throw 'Installer non trovato' }
+          gh release view $tag --json tagName *> $null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create $tag --title 'WinTweak 1.0' --notes 'Installer di WinTweak: pannello di personalizzazione per Windows 10 e 11 con backup e ripristino completo.'
+            if ($LASTEXITCODE -ne 0) { throw 'Creazione della release fallita' }
+          }
+          gh release upload $tag $exe --clobber
+          if ($LASTEXITCODE -ne 0) { throw 'Upload dell installer fallito' }
+          Write-Host 'Installer pubblicato nella release v1.0.'
