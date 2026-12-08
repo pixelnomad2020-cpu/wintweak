@@ -41,12 +41,14 @@ param(
     [switch]$All,
     [switch]$List,
     [switch]$Restore,
+    [switch]$DryRun,
     [string]$BackupPath,
     [switch]$NoRestorePoint,
     [string]$BackupRoot = (Join-Path $env:ProgramData 'WinTweak\backups')
 )
 
 $ErrorActionPreference = 'Stop'
+$script:DryRun = [bool]$DryRun
 $script:LogBox = $null
 $script:Exported = @{}
 $script:CheckBoxes = New-Object System.Collections.ArrayList
@@ -88,6 +90,7 @@ function Restart-Elevated {
     if ($Restore) { $argList += '-Restore' }
     if ($List) { $argList += '-List' }
     if ($NoRestorePoint) { $argList += '-NoRestorePoint' }
+    if ($DryRun) { $argList += '-DryRun' }
     if ($BackupPath) { $argList += @('-BackupPath', ('"{0}"' -f $BackupPath)) }
 
     Start-Process -FilePath 'powershell.exe' -Verb RunAs -ArgumentList ($argList -join ' ')
@@ -138,7 +141,9 @@ function Start-Session {
 
     $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
     $folder = Join-Path $BackupRoot ($stamp + '-' + $Label)
-    New-Item -ItemType Directory -Path $folder -Force | Out-Null
+    if (-not $script:DryRun) {
+        New-Item -ItemType Directory -Path $folder -Force | Out-Null
+    }
 
     return [pscustomobject]@{
         startedAt   = (Get-Date).ToString('o')
@@ -153,6 +158,8 @@ function Start-Session {
 
 function Save-State {
     param($State)
+
+    if ($script:DryRun) { return }
 
     $stateFile = Join-Path $State.folder 'state.json'
     $State | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $stateFile -Encoding UTF8
@@ -278,6 +285,11 @@ function Restart-Explorer {
 function Invoke-Action {
     param($Action, $State)
 
+    if ($script:DryRun) {
+        Write-Log ('[prova] ' + $Action.type + ': ' + ($Action | ConvertTo-Json -Compress -Depth 4))
+        return
+    }
+
     switch ($Action.type) {
         'registry' { Set-RegValue -Action $Action -State $State }
         'service'  { Set-ServiceState -Action $Action -State $State }
@@ -295,7 +307,7 @@ function Invoke-Apply {
     )
 
     if (-not (Test-Admin)) { throw 'Servono privilegi di amministratore.' }
-    if ($CreateRestorePoint) { New-RestorePoint }
+    if ($CreateRestorePoint -and -not $script:DryRun) { New-RestorePoint }
 
     $state = Start-Session -Label $Label
     $applied = 0
@@ -318,7 +330,7 @@ function Invoke-Apply {
     }
 
     Save-State -State $state
-    if ($needsExplorer) { Restart-Explorer }
+    if ($needsExplorer -and -not $script:DryRun) { Restart-Explorer }
 
     Write-Log ('Completato: ' + $applied + ' voci applicate.') 'OK'
     return $state
