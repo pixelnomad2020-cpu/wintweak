@@ -26,7 +26,7 @@ Con **Ripristina backup** ogni valore torna esattamente com'era: le chiavi creat
 
 Serve Windows 10 o 11 e PowerShell 5.1 (già incluso).
 
-1. Scarica lo zip dalla sezione **Releases** (o clona il repository).
+1. Apri il repository su GitHub e usa **Code -> Download ZIP** (oppure clona il repository).
 2. Estrai la cartella.
 3. Tasto destro su `WinTweak.ps1` → **Esegui con PowerShell**. Se Windows blocca lo script:
 
