@@ -186,7 +186,7 @@ function Set-RegValue {
         Write-Verbose ('Valore assente: ' + $path + '\' + $name)
     }
 
-    $State.registry.Add([pscustomobject]@{
+    $null = $State.registry.Add([pscustomobject]@{
         hive    = $Action.hive
         path    = $Action.path
         name    = $name
@@ -227,7 +227,7 @@ function Set-ServiceState {
     $wmi = Get-CimInstance -ClassName Win32_Service -Filter ("Name='" + $Action.name + "'") -ErrorAction SilentlyContinue
     if ($wmi) { $previous = $wmi.StartMode }
 
-    $State.services.Add([pscustomobject]@{ name = $Action.name; startMode = $previous })
+    $null = $State.services.Add([pscustomobject]@{ name = $Action.name; startMode = $previous })
 
     $target = 'Disabled'
     if ($Action.startup) { $target = $Action.startup }
